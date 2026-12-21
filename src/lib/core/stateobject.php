@@ -248,4 +248,25 @@ class StateObject implements Serializable {
     public static function ThrowStateInvalidException() {
         throw new StateInvalidException("Unserialization failed as class was not found or not compatible");
     }
+
+    /**
+     * Reads states in the "O:" format, which were written by a version that had __serialize().
+     * There's deliberately no __serialize(): states are written by serialize() in the "C:" format
+     * that upstream Z-Push reads too.
+     *
+     * @param array $data
+     *
+     * @access public
+     * @return void
+     * @throws StateInvalidException
+     */
+    public function __unserialize(array $data): void {
+        // throw a StateInvalidException if unserialize fails
+        ini_set('unserialize_callback_func', 'StateObject::ThrowStateInvalidException');
+
+        list($this->SO_internalid, $this->data) = $data;
+
+        // perform tasks just after unserialization
+        $this->postUnserialize();
+    }
 }
